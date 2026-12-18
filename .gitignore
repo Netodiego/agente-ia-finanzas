@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+*.py[cod]
+logs/
+graficos/
+datos/*.db
+resultados/
+docs/Hoja_de_evidencia_Agente_de_IA_PUCESA_prellenada.docx

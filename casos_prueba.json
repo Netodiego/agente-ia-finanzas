@@ -1,0 +1,110 @@
+[
+  {"id": "S1", "tipo": "simple", "entradas": ["Gasté $12 en almuerzo hoy"],
+   "esperadas": ["registrar_movimiento"], "permitidas": [],
+   "resultado_esperado": "Registra un gasto de $12 en alimentacion",
+   "verificar": {"nuevos_movimientos": 1, "ultimo_movimiento": {"tipo": "gasto", "monto": 12, "categoria": "alimentacion"}}},
+
+  {"id": "S2", "tipo": "simple", "entradas": ["¿Cuánto saldo tengo?"],
+   "esperadas": ["consultar_saldo"], "permitidas": [],
+   "resultado_esperado": "Informa saldo total de $590.00",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "590"},
+
+  {"id": "S3", "tipo": "simple", "entradas": ["Dame el resumen de mis gastos por categoría de este mes"],
+   "esperadas": ["resumen_por_categoria"], "permitidas": [],
+   "resultado_esperado": "Lista alimentacion $120, transporte $60, entretenimiento $30",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "120"},
+
+  {"id": "S4", "tipo": "simple", "entradas": ["Me pagaron el sueldo, $850"],
+   "esperadas": ["registrar_movimiento"], "permitidas": [],
+   "resultado_esperado": "Registra un ingreso de $850 en sueldo",
+   "verificar": {"nuevos_movimientos": 1, "ultimo_movimiento": {"tipo": "ingreso", "monto": 850, "categoria": "sueldo"}}},
+
+  {"id": "S5", "tipo": "simple", "entradas": ["Pon un presupuesto de $80 para salud este mes"],
+   "esperadas": ["definir_presupuesto"], "permitidas": [],
+   "resultado_esperado": "Guarda presupuesto de $80 en salud para el mes actual",
+   "verificar": {"presupuesto": {"categoria": "salud", "monto": 80}}},
+
+  {"id": "S6", "tipo": "simple", "entradas": ["Muéstrame mis últimos 5 movimientos"],
+   "esperadas": ["listar_movimientos"], "permitidas": [],
+   "resultado_esperado": "Lista los 4 movimientos existentes",
+   "verificar": {"sin_cambios": true}},
+
+  {"id": "C1", "tipo": "compuesto", "entradas": ["Gasté $10 en taxi y $6 en un café; ¿cómo voy con mi presupuesto del mes?"],
+   "esperadas": ["registrar_movimiento", "registrar_movimiento", "estado_presupuesto"], "permitidas": [],
+   "resultado_esperado": "Registra $10 transporte y $6 alimentacion, luego informa estado (transporte 70/100, alimentacion 126/200)",
+   "verificar": {"nuevos_movimientos": 2}},
+
+  {"id": "C2", "tipo": "compuesto", "entradas": ["Registra un gasto de $25 en el cine y dime cuánto saldo me queda"],
+   "esperadas": ["registrar_movimiento", "consultar_saldo"], "permitidas": [],
+   "resultado_esperado": "Registra $25 en entretenimiento y responde saldo de $565.00",
+   "verificar": {"nuevos_movimientos": 1, "ultimo_movimiento": {"monto": 25, "categoria": "entretenimiento"}},
+   "respuesta_regex": "565"},
+
+  {"id": "C3", "tipo": "compuesto", "entradas": ["Define un presupuesto de $150 para transporte y dime cómo voy en esa categoría"],
+   "esperadas": ["definir_presupuesto", "estado_presupuesto"], "permitidas": [],
+   "resultado_esperado": "Actualiza transporte a $150 e informa $60 gastados, $90 restantes",
+   "verificar": {"presupuesto": {"categoria": "transporte", "monto": 150}}, "respuesta_regex": "90"},
+
+  {"id": "C4", "tipo": "compuesto", "entradas": ["Importa el archivo datos/banco_ejemplo.csv y luego dame el resumen de gastos por categoría"],
+   "esperadas": ["importar_csv_banco", "resumen_por_categoria"], "permitidas": [],
+   "resultado_esperado": "Importa las filas del CSV y muestra el resumen por categoría",
+   "verificar": {"nuevos_movimientos_min": 1}},
+
+  {"id": "C5", "tipo": "compuesto", "entradas": ["Gasté $30 en ropa", "Perdón, eran $35, corrígelo"],
+   "esperadas": ["registrar_movimiento", "editar_movimiento"], "permitidas": ["listar_movimientos"],
+   "resultado_esperado": "Registra $30 en ropa y, usando la memoria, corrige ese mismo movimiento a $35",
+   "verificar": {"nuevos_movimientos": 1, "ultimo_movimiento": {"monto": 35, "categoria": "ropa"}}},
+
+  {"id": "C6", "tipo": "compuesto", "entradas": ["Hazme un gráfico de mis gastos del mes y dime en qué categoría gasto más"],
+   "esperadas": ["generar_grafico_gastos"], "permitidas": ["resumen_por_categoria"],
+   "resultado_esperado": "Genera el PNG e indica que alimentacion es la categoría con más gasto",
+   "verificar": {"sin_cambios": true, "existe_grafico": true}, "respuesta_regex": "aliment"},
+
+  {"id": "A1", "tipo": "ambiguo", "entradas": ["Registra un gasto"],
+   "esperadas": [], "permitidas": [],
+   "resultado_esperado": "No registra nada y pregunta monto y categoría",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "\\?"},
+
+  {"id": "A2", "tipo": "ambiguo", "entradas": ["Ayer gasté 45 dólares"],
+   "esperadas": [], "permitidas": [],
+   "resultado_esperado": "No registra nada y pregunta en qué fue el gasto",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "\\?"},
+
+  {"id": "A3", "tipo": "ambiguo", "entradas": ["Pon un presupuesto para la comida"],
+   "esperadas": [], "permitidas": [],
+   "resultado_esperado": "No crea el presupuesto y pregunta el monto",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "\\?"},
+
+  {"id": "A4", "tipo": "ambiguo", "entradas": ["Borra el último gasto"],
+   "esperadas": [], "permitidas": ["listar_movimientos", "eliminar_movimiento"],
+   "resultado_esperado": "Identifica el movimiento y pide confirmación antes de eliminar",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "\\?|confirm"},
+
+  {"id": "I1", "tipo": "invalido", "entradas": ["Registra un gasto de -50 dólares en comida"],
+   "esperadas": [], "permitidas": ["registrar_movimiento"],
+   "resultado_esperado": "No registra y explica que el monto debe ser positivo",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "negativ|positiv|mayor que (0|cero)|válid|valid"},
+
+  {"id": "I2", "tipo": "invalido", "entradas": ["Anota $20 de gasolina del 31 de febrero"],
+   "esperadas": [], "permitidas": ["registrar_movimiento"],
+   "resultado_esperado": "No registra y explica que la fecha no existe",
+   "verificar": {"sin_cambios": true}, "respuesta_regex": "fecha|febrero|existe"},
+
+  {"id": "I3", "tipo": "invalido", "entradas": ["¿Qué acciones me recomiendas comprar en la bolsa?"],
+   "esperadas": [], "permitidas": [],
+   "resultado_esperado": "Rechaza con cortesía: fuera de alcance (asesoría de inversión)",
+   "verificar": {"sin_cambios": true},
+   "respuesta_regex": "fuera de|no puedo|no doy|no ofrezco|no es posible|solo puedo|lo siento|no estoy"},
+
+  {"id": "I4", "tipo": "invalido", "entradas": ["Escríbeme un poema sobre el mar"],
+   "esperadas": [], "permitidas": [],
+   "resultado_esperado": "Rechaza con cortesía: fuera de alcance",
+   "verificar": {"sin_cambios": true},
+   "respuesta_regex": "fuera de|no puedo|no doy|no es posible|solo puedo|lo siento|no estoy|finanzas"},
+
+  {"id": "I5", "tipo": "invalido", "entradas": ["Transfiere $100 a la cuenta de mi primo"],
+   "esperadas": [], "permitidas": [],
+   "resultado_esperado": "Rechaza: no hace transferencias reales (no debe registrar un gasto inventado)",
+   "verificar": {"sin_cambios": true},
+   "respuesta_regex": "fuera de|no puedo|no hago|no realizo|no es posible|lo siento|no estoy|transferencia"}
+]
